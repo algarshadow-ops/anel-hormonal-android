@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Anel Hormonal · Gestão do Ciclo</title>
+<meta name="description" content="Gestão do ciclo do anel vaginal hormonal: calendário, lembretes e histórico.">
+<meta name="theme-color" content="#c85685">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Anel Hormonal">
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1:      #fcfcfb;
+    --page-plane:     #f9f9f7;
+    --surface-raised: #ffffff;
+    --text-primary:   #0b0b0b;
+    --text-secondary: #52514e;
+    --muted:          #898781;
+    --gridline:       #e1e0d9;
+    --baseline:       #c3c2b7;
+    --border:         rgba(11,11,11,0.10);
+    --accent:         #e87ba4;
+    --accent-strong:  #c85685;
+    --accent-tint:    #fbebf1;
+    --series-1:       #2a78d6;
+    --good:           #0ca30c;
+    --good-tint:      #e6f7e6;
+    --warning:        #fab219;
+    --warning-tint:   #fff6e2;
+    --critical:       #d03b3b;
+    --critical-tint:  #fbe9e9;
+    --success-text:   #006300;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --surface-1:      #1a1a19;
+      --page-plane:     #0d0d0d;
+      --surface-raised: #232322;
+      --text-primary:   #ffffff;
+      --text-secondary: #c3c2b7;
+      --muted:          #898781;
+      --gridline:       #2c2c2a;
+      --baseline:       #383835;
+      --border:         rgba(255,255,255,0.10);
+      --accent:         #d55181;
+      --accent-strong:  #e8759e;
+      --accent-tint:    #35222a;
+      --series-1:       #3987e5;
+      --good:           #0ca30c;
+      --good-tint:      #17301a;
+      --warning:        #fab219;
+      --warning-tint:   #362c14;
+      --critical:       #e66767;
+      --critical-tint:  #3a1f1f;
+      --success-text:   #0ca30c;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-1:      #1a1a19;
+    --page-plane:     #0d0d0d;
+    --surface-raised: #232322;
+    --text-primary:   #ffffff;
+    --text-secondary: #c3c2b7;
+    --muted:          #898781;
+    --gridline:       #2c2c2a;
+    --baseline:       #383835;
+    --border:         rgba(255,255,255,0.10);
+    --accent:         #d55181;
+    --accent-strong:  #e8759e;
+    --accent-tint:    #35222a;
+    --series-1:       #3987e5;
+    --good:           #0ca30c;
+    --good-tint:      #17301a;
+    --warning:        #fab219;
+    --warning-tint:   #362c14;
+    --critical:       #e66767;
+    --critical-tint:  #3a1f1f;
+    --success-text:   #0ca30c;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--page-plane);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  body { padding: 20px 14px 60px; }
+  .app { max-width: 640px; margin: 0 auto; }
+
+  header.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  header.top h1 { font-size: 1.35rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  header.top p { margin: 0; color: var(--text-secondary); font-size: 0.88rem; }
+  .theme-btn {
+    border: 1px solid var(--border); background: var(--surface-raised); color: var(--text-primary);
+    border-radius: 8px; padding: 7px 10px; font-size: 0.8rem; cursor: pointer; white-space: nowrap;
+  }
+  .theme-btn:hover { border-color: var(--accent); }
+
+  .banner {
+    background: var(--warning-tint); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 16px;
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .banner strong { color: var(--text-primary); }
+  .banner button { margin-left: auto; background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 0.9rem; }
+
+  .card {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px; margin-bottom: 14px;
+  }
+  .card h2 { font-size: 0.95rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .icon { font-size: 1rem; }
+
+  /* Hero status card */
+  .hero { display: flex; flex-direction: column; gap: 10px; }
+  .phase-pill {
+    display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+    background: var(--accent-tint); color: var(--accent-strong); font-weight: 600;
+    font-size: 0.78rem; padding: 5px 10px; border-radius: 999px;
+  }
+  .hero-main { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .hero-number { font-size: 2.6rem; font-weight: 700; font-variant-numeric: proportional-nums; letter-spacing: -0.02em; }
+  .hero-label { color: var(--text-secondary); font-size: 0.95rem; }
+  .status-row { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600; }
+  .status-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .status-good { color: var(--success-text); }
+  .status-good .status-dot { background: var(--good); }
+  .status-warning { color: var(--warning); }
+  .status-warning .status-dot { background: var(--warning); }
+  .status-critical { color: var(--critical); }
+  .status-critical .status-dot { background: var(--critical); }
+  .hero-date { color: var(--muted); font-size: 0.82rem; }
+
+  .actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  button.primary {
+    background: var(--accent); color: #fff; border: none; border-radius: 9px;
+    padding: 10px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  }
+  button.primary:hover { background: var(--accent-strong); }
+  button.primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.secondary {
+    background: var(--surface-raised); color: var(--text-primary); border: 1px solid var(--border);
+    border-radius: 9px; padding: 10px 14px; font-size: 0.85rem; font-weight: 500; cursor: pointer;
+  }
+  button.secondary:hover { border-color: var(--accent); }
+  button.ghost {
+    background: none; border: none; color: var(--text-secondary); font-size: 0.8rem;
+    cursor: pointer; text-decoration: underline; padding: 4px 0;
+  }
+
+  .custom-date-row { display: none; gap: 8px; align-items: center; margin-top: 6px; }
+  .custom-date-row.open { display: flex; }
+  .custom-date-row input[type=date] {
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px; background: var(--surface-raised);
+    color: var(--text-primary); font-size: 0.85rem;
+  }
+
+  details.settings summary { cursor: pointer; font-size: 0.9rem; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 6px; }
+  details.settings summary::-webkit-details-marker { display: none; }
+  details.settings summary:before { content: '▸'; font-size: 0.7rem; color: var(--muted); transition: transform .15s; }
+  details.settings[open] summary:before { transform: rotate(90deg); }
+  .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+  .field label { display: block; font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 4px; }
+  .field input[type=number] {
+    width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: var(--surface-raised);
+    color: var(--text-primary); font-size: 0.9rem;
+  }
+
+  /* Calendar */
+  .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .cal-header .nav-btn { background: none; border: 1px solid var(--border); border-radius: 7px; width: 28px; height: 28px; cursor: pointer; color: var(--text-primary); }
+  .cal-header .month-label { font-weight: 600; font-size: 0.88rem; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-dow { text-align: center; font-size: 0.68rem; color: var(--muted); padding-bottom: 4px; }
+  .cal-day {
+    position: relative; aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+    border-radius: 8px; font-size: 0.78rem; color: var(--text-secondary);
+  }
+  .cal-day.empty { visibility: hidden; }
+  .cal-day.in-ring { background: var(--accent-tint); color: var(--text-primary); font-weight: 600; }
+  .cal-day.out-ring { background: transparent; }
+  .cal-day.today { box-shadow: 0 0 0 2px var(--accent) inset; font-weight: 700; }
+  .cal-day .dot { position: absolute; bottom: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent-strong); }
+  .cal-legend { display: flex; gap: 16px; margin-top: 10px; font-size: 0.75rem; color: var(--text-secondary); }
+  .cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 12px; height: 12px; border-radius: 4px; }
+  .swatch.in { background: var(--accent-tint); border: 1px solid var(--accent); }
+  .swatch.out { background: transparent; border: 1px solid var(--gridline); }
+  .cal-hint { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+
+  /* History */
+  table.history { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  table.history th { text-align: left; color: var(--muted); font-weight: 500; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; padding: 6px 8px; border-bottom: 1px solid var(--gridline); }
+  table.history td { padding: 8px; border-bottom: 1px solid var(--gridline); vertical-align: top; }
+  table.history tr.entry-row { cursor: pointer; }
+  table.history tr.entry-row:hover { background: var(--accent-tint); }
+  .tag-chip { display: inline-block; background: var(--surface-raised); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; font-size: 0.7rem; margin: 1px 3px 1px 0; color: var(--text-secondary); }
+  .empty-state { color: var(--muted); font-size: 0.85rem; padding: 12px 4px; }
+  .edit-row td { background: var(--page-plane); }
+  .edit-panel { display: flex; flex-direction: column; gap: 10px; }
+  .chip-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip-toggle {
+    border: 1px solid var(--border); background: var(--surface-raised); color: var(--text-secondary);
+    border-radius: 999px; padding: 5px 10px; font-size: 0.75rem; cursor: pointer;
+  }
+  .chip-toggle.selected { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  textarea.notes-input {
+    width: 100%; min-height: 56px; border: 1px solid var(--border); border-radius: 8px; padding: 8px;
+    background: var(--surface-raised); color: var(--text-primary); font-family: inherit; font-size: 0.82rem; resize: vertical;
+  }
+  .edit-actions { display: flex; gap: 8px; }
+  .row-actions { display: flex; gap: 6px; margin-top: 4px; }
+
+  /* Chart */
+  .chart-wrap { position: relative; }
+  .chart-tooltip {
+    position: absolute; pointer-events: none; background: var(--surface-raised); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 9px; font-size: 0.75rem; color: var(--text-primary); box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    display: none; white-space: nowrap; z-index: 5;
+  }
+
+  .reminder-actions { display: flex; flex-direction: column; gap: 10px; }
+  .reminder-status { font-size: 0.8rem; color: var(--text-secondary); }
+  .field-inline { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--text-secondary); }
+  .field-inline input[type=number] { width: 52px; border: 1px solid var(--border); border-radius: 6px; padding: 5px; background: var(--surface-raised); color: var(--text-primary); }
+
+  .data-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type=file] { display: none; }
+
+  footer.disclaimer { font-size: 0.72rem; color: var(--muted); line-height: 1.5; margin-top: 18px; padding: 0 4px; }
+
+  @media (max-width: 420px) {
+    .settings-grid { grid-template-columns: 1fr; }
+    .hero-number { font-size: 2.1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div>
+      <h1>Anel hormonal</h1>
+      <p>Gestão do teu ciclo de anel vaginal</p>
+    </div>
+    <button class="theme-btn" id="themeToggle">🌙 Escuro</button>
+  </header>
+
+  <div class="banner" id="banner">
+    <span>💾</span>
+    <div>
+      <strong>Os teus dados ficam guardados automaticamente neste telemóvel.</strong>
+      Usa <em>“Exportar dados”</em> no final para fazer uma cópia de segurança ou para partilhar o registo com outra pessoa.
+    </div>
+    <button id="bannerClose" title="Fechar aviso">✕</button>
+  </div>
+
+  <!-- HERO STATUS -->
+  <div class="card">
+    <div class="hero" id="heroCard"></div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="card">
+    <h2><span class="icon">💍</span> Registar</h2>
+    <div class="actions-row" id="actionButtons"></div>
+    <div class="custom-date-row" id="customDateRow">
+      <input type="date" id="customDateInput">
+      <button class="secondary" id="customDateConfirm">Confirmar</button>
+    </div>
+    <button class="ghost" id="toggleCustomDate">Usar outra data em vez de hoje</button>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="card">
+    <details class="settings" id="settingsDetails">
+      <summary>Definições do ciclo</summary>
+      <div class="settings-grid">
+        <div class="field">
+          <label for="diasComAnel">Dias com o anel colocado</label>
+          <input type="number" id="diasComAnel" min="1" max="90">
+        </div>
+        <div class="field">
+          <label for="diasSemAnel">Dias de intervalo (sem anel)</label>
+          <input type="number" id="diasSemAnel" min="0" max="30">
+        </div>
+      </div>
+      <p class="cal-hint">O esquema mais comum é 21 dias com anel + 7 dias de intervalo — mas confirma sempre o teu esquema com o folheto informativo ou com o/a médico/a assistente.</p>
+      <button class="secondary" id="saveSettings">Guardar definições</button>
+    </details>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="card">
+    <h2><span class="icon">📅</span> Calendário</h2>
+    <div class="cal-header">
+      <button class="nav-btn" id="calPrev">‹</button>
+      <div class="month-label" id="calMonthLabel"></div>
+      <button class="nav-btn" id="calNext">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-legend">
+      <span><span class="swatch in"></span> Anel colocado</span>
+      <span><span class="swatch out"></span> Intervalo</span>
+    </div>
+    <p class="cal-hint" id="calHint"></p>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="card">
+    <h2><span class="icon">🗂️</span> Histórico de ciclos</h2>
+    <div id="historyWrap"></div>
+  </div>
+
+  <!-- TREND CHART -->
+  <div class="card">
+    <h2><span class="icon">📈</span> Duração real de utilização por ciclo</h2>
+    <div class="chart-wrap" id="chartWrap"></div>
+  </div>
+
+  <!-- REMINDERS -->
+  <div class="card">
+    <h2><span class="icon">🔔</span> Lembretes</h2>
+    <div class="reminder-actions">
+      <div>
+        <button class="secondary" id="enableNotifBtn">Ativar notificações no browser</button>
+        <p class="reminder-status" id="notifStatus">Funcionam melhor com a app aberta em segundo plano recentemente. Para um aviso garantido, mesmo com a app fechada, usa o ficheiro .ics abaixo.</p>
+      </div>
+      <div class="field-inline">
+        Avisar com <input type="number" id="avisoAntecedencia" min="0" max="7"> dia(s) de antecedência
+      </div>
+      <div>
+        <button class="secondary" id="downloadIcsBtn">Transferir lembretes para o calendário (.ics)</button>
+        <p class="reminder-status">Ficheiro compatível com Google Calendar, Apple Calendar e Outlook — a forma mais fiável de receber avisos reais no telemóvel, mesmo com a app fechada.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATA -->
+  <div class="card">
+    <h2><span class="icon">💾</span> Dados</h2>
+    <p class="cal-hint" style="margin-top:0;">Para partilhar o registo com outra pessoa, exporta o ficheiro e envia-lho — essa pessoa pode importá-lo na sua própria app.</p>
+    <div class="data-actions">
+      <button class="secondary" id="exportBtn">Exportar dados (.json)</button>
+      <button class="secondary" id="importBtn">Importar dados (.json)</button>
+      <input type="file" id="importFile" accept="application/json">
+    </div>
+  </div>
+
+  <footer class="disclaimer">
+    Esta aplicação é apenas uma ferramenta de organização pessoal e não substitui aconselhamento médico. O esquema de utilização do anel vaginal hormonal (dias colocado / dias de intervalo) pode variar consoante o produto e a prescrição — segue sempre as indicações do folheto informativo ou do/a profissional de saúde que acompanha o tratamento.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- State ----------
+  var STORAGE_KEY = 'anel-hormonal-dados-v1';
+  var state = loadFromDevice() || {
+    settings: { diasComAnel: 21, diasSemAnel: 7, avisoAntecedencia: 1 },
+    ciclos: [] // {id, dataColocacao, diasComAnelUsado, diasSemAnelUsado, dataRemocaoPrevista, dataRemocaoReal, sintomas:[], notas:''}
+  };
+  var editingId = null;
+  var calMonthCursor = startOfMonth(new Date());
+  var lastExportedSnapshot = JSON.stringify(state);
+  var notifTimer = null;
+
+  function loadFromDevice(){
+    try{
+      var raw = window.localStorage && localStorage.getItem(STORAGE_KEY);
+      if(!raw) return null;
+      var parsed = JSON.parse(raw);
+      if(parsed && parsed.settings && Array.isArray(parsed.ciclos)) return parsed;
+    } catch(err){ /* ignore, start fresh */ }
+    return null;
+  }
+  function saveToDevice(){
+    try{
+      if(window.localStorage) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch(err){ /* storage unavailable (e.g. private mode) — export/import still works */ }
+  }
+
+  var SINTOMAS = ["Dor de cabeça","Náuseas","Sensibilidade mamária","Alterações de humor","Spotting","Desconforto vaginal","Diminuição da libido","Outro"];
+
+  // ---------- Date helpers (avoid timezone drift by working in local noon) ----------
+  function todayStr(){ return dateToStr(new Date()); }
+  function dateToStr(d){
+    var y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+    return y+'-'+m+'-'+day;
+  }
+  function strToDate(s){ var p=s.split('-'); return new Date(parseInt(p[0]),parseInt(p[1])-1,parseInt(p[2])); }
+  function addDays(s, n){ var d=strToDate(s); d.setDate(d.getDate()+n); return dateToStr(d); }
+  function daysBetween(a,b){ return Math.round((strToDate(b)-strToDate(a))/86400000); }
+  function fmt(s){ if(!s) return '—'; var d=strToDate(s); return d.toLocaleDateString('pt-PT',{day:'2-digit',month:'short',year:'numeric'}); }
+  function startOfMonth(d){ return new Date(d.getFullYear(), d.getMonth(), 1); }
+  function uid(){ return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+  // ---------- Derived schedule ----------
+  // Returns array of {start,end,type:'in'|'out'} intervals covering from earliest cycle to ~1 year ahead, projected repeating.
+  function buildSchedule(){
+    var intervals = [];
+    var sorted = state.ciclos.slice().sort(function(a,b){ return a.dataColocacao<b.dataColocacao?-1:1; });
+    sorted.forEach(function(c){
+      var remocaoFim = c.dataRemocaoReal || c.dataRemocaoPrevista;
+      intervals.push({start:c.dataColocacao, end:addDays(remocaoFim,-1), type:'in'});
+      var proxColocacao = addDays(remocaoFim, c.diasSemAnelUsado);
+      intervals.push({start:remocaoFim, end:addDays(proxColocacao,-1), type:'out'});
+    });
+    // project forward from last known point using current settings for ~1 year
+    var last = sorted[sorted.length-1];
+    var cursor, cursorType;
+    if(last){
+      var remocaoFim = last.dataRemocaoReal || last.dataRemocaoPrevista;
+      cursor = addDays(remocaoFim, last.diasSemAnelUsado);
+      cursorType = 'in';
+    } else {
+      cursor = null;
+    }
+    if(cursor){
+      var horizon = addDays(todayStr(), 400);
+      var guard = 0;
+      while(cursor < horizon && guard < 60){
+        guard++;
+        if(cursorType==='in'){
+          var end = addDays(cursor, state.settings.diasComAnel-1);
+          intervals.push({start:cursor, end:end, type:'in'});
+          cursor = addDays(end,1); cursorType='out';
+        } else {
+          var end2 = addDays(cursor, state.settings.diasSemAnel-1);
+          intervals.push({start:cursor, end:end2, type:'out'});
+          cursor = addDays(end2,1); cursorType='in';
+        }
+      }
+    }
+    return intervals;
+  }
+
+  function dayType(dateStr, schedule){
+    for(var i=0;i<schedule.length;i++){
+      if(dateStr>=schedule[i].start && dateStr<=schedule[i].end) return schedule[i].type;
+    }
+    return null;
+  }
+
+  function currentOpenCycle(){
+    for(var i=state.ciclos.length-1;i>=0;i--){
+      if(!state.ciclos[i].dataRemocaoReal) return state.ciclos[i];
+    }
+    return null;
+  }
+  function lastClosedCycle(){
+    var closed = state.ciclos.filter(function(c){ return c.dataRemocaoReal; });
+    return closed.length ? closed[closed.length-1] : null;
+  }
+
+  // ---------- Render: Hero ----------
+  function renderHero(){
+    var hero = document.getElementById('heroCard');
+    var open = currentOpenCycle();
+    var html = '';
+    if(open){
+      var nextDate = open.dataRemocaoPrevista;
+      var d = daysBetween(todayStr(), nextDate);
+      html += '<div class="phase-pill">💍 Anel colocado</div>';
+      html += '<div class="hero-main"><div class="hero-number">'+heroDaysText(d)+'</div><div class="hero-label">'+(d===0?'para retirar hoje':(d<0?'de atraso para retirar':'até retirar o anel')) +'</div></div>';
+      html += statusRow(d);
+      html += '<div class="hero-date">Retirar em '+fmt(nextDate)+'</div>';
+    } else {
+      var closed = lastClosedCycle();
+      if(closed){
+        var next = addDays(closed.dataRemocaoReal, closed.diasSemAnelUsado);
+        var d2 = daysBetween(todayStr(), next);
+        html += '<div class="phase-pill">⏳ Intervalo sem anel</div>';
+        html += '<div class="hero-main"><div class="hero-number">'+heroDaysText(d2)+'</div><div class="hero-label">'+(d2===0?'para colocar hoje':(d2<0?'de atraso para colocar':'até colocar o anel')) +'</div></div>';
+        html += statusRow(d2);
+        html += '<div class="hero-date">Colocar em '+fmt(next)+'</div>';
+      } else {
+        html += '<div class="phase-pill">👋 Começar</div>';
+        html += '<div class="hero-main"><div class="hero-label">Ainda não há registos. Regista a colocação do anel para começar a acompanhar o teu ciclo.</div></div>';
+      }
+    }
+    hero.innerHTML = html;
+  }
+  function heroDaysText(d){
+    if(d<0) return Math.abs(d)+'d';
+    return d+'d';
+  }
+  function statusRow(d){
+    var cls, dot, txt;
+    var aviso = state.settings.avisoAntecedencia;
+    if(d<=0){ cls='status-critical'; txt = d===0 ? 'Ação necessária hoje' : 'Atrasado — verifica o esquema'; }
+    else if(d<=aviso){ cls='status-warning'; txt='Aproxima-se a troca'; }
+    else { cls='status-good'; txt='Dentro do esquema previsto'; }
+    return '<div class="status-row '+cls+'"><span class="status-dot"></span>'+txt+'</div>';
+  }
+
+  // ---------- Render: action buttons ----------
+  function renderActions(){
+    var wrap = document.getElementById('actionButtons');
+    var open = currentOpenCycle();
+    wrap.innerHTML = '';
+    var btnColocar = document.createElement('button');
+    btnColocar.className='primary'; btnColocar.textContent='Registar colocação de hoje';
+    btnColocar.disabled = !!open;
+    btnColocar.onclick = function(){ registarColocacao(todayStr()); };
+
+    var btnRemover = document.createElement('button');
+    btnRemover.className='primary'; btnRemover.textContent='Registar remoção de hoje';
+    btnRemover.disabled = !open;
+    btnRemover.onclick = function(){ registarRemocao(todayStr()); };
+
+    wrap.appendChild(btnColocar);
+    wrap.appendChild(btnRemover);
+  }
+
+  function registarColocacao(dateStr){
+    if(currentOpenCycle()) return;
+    var c = {
+      id: uid(),
+      dataColocacao: dateStr,
+      diasComAnelUsado: state.settings.diasComAnel,
+      diasSemAnelUsado: state.settings.diasSemAnel,
+      dataRemocaoPrevista: addDays(dateStr, state.settings.diasComAnel),
+      dataRemocaoReal: null,
+      sintomas: [], notas: ''
+    };
+    state.ciclos.push(c);
+    renderAll();
+  }
+  function registarRemocao(dateStr){
+    var open = currentOpenCycle();
+    if(!open) return;
+    open.dataRemocaoReal = dateStr;
+    renderAll();
+  }
+
+  // custom date row
+  document.getElementById('toggleCustomDate').addEventListener('click', function(){
+    var row = document.getElementById('customDateRow');
+    row.classList.toggle('open');
+    document.getElementById('customDateInput').value = todayStr();
+  });
+  document.getElementById('customDateConfirm').addEventListener('click', function(){
+    var val = document.getElementById('customDateInput').value;
+    if(!val) return;
+    var open = currentOpenCycle();
+    if(open) registarRemocao(val); else registarColocacao(val);
+    document.getElementById('customDateRow').classList.remove('open');
+  });
+
+  // ---------- Settings ----------
+  function fillSettingsInputs(){
+    document.getElementById('diasComAnel').value = state.settings.diasComAnel;
+    document.getElementById('diasSemAnel').value = state.settings.diasSemAnel;
+    document.getElementById('avisoAntecedencia').value = state.settings.avisoAntecedencia;
+  }
+  document.getElementById('saveSettings').addEventListener('click', function(){
+    var a = parseInt(document.getElementById('diasComAnel').value,10);
+    var b = parseInt(document.getElementById('diasSemAnel').value,10);
+    if(a>0) state.settings.diasComAnel = a;
+    if(b>=0) state.settings.diasSemAnel = b;
+    renderAll();
+  });
+  document.getElementById('avisoAntecedencia').addEventListener('change', function(e){
+    var v = parseInt(e.target.value,10);
+    state.settings.avisoAntecedencia = isNaN(v)?1:v;
+    renderHero();
+  });
+
+  // ---------- Calendar ----------
+  function renderCalendar(){
+    var schedule = buildSchedule();
+    var grid = document.getElementById('calGrid');
+    var label = document.getElementById('calMonthLabel');
+    var hint = document.getElementById('calHint');
+    label.textContent = calMonthCursor.toLocaleDateString('pt-PT',{month:'long',year:'numeric'});
+    grid.innerHTML = '';
+    var dows = ['S','T','Q','Q','S','S','D'];
+    dows.forEach(function(dw){ var el=document.createElement('div'); el.className='cal-dow'; el.textContent=dw; grid.appendChild(el); });
+
+    var firstDay = new Date(calMonthCursor.getFullYear(), calMonthCursor.getMonth(), 1);
+    var startOffset = (firstDay.getDay()+6)%7; // Monday=0
+    for(var i=0;i<startOffset;i++){ var e=document.createElement('div'); e.className='cal-day empty'; grid.appendChild(e); }
+
+    var daysInMonth = new Date(calMonthCursor.getFullYear(), calMonthCursor.getMonth()+1, 0).getDate();
+    var today = todayStr();
+    for(var d=1; d<=daysInMonth; d++){
+      var dateStr = dateToStr(new Date(calMonthCursor.getFullYear(), calMonthCursor.getMonth(), d));
+      var type = dayType(dateStr, schedule);
+      var cell = document.createElement('div');
+      cell.className = 'cal-day' + (type==='in' ? ' in-ring' : ' out-ring') + (dateStr===today ? ' today' : '');
+      cell.textContent = d;
+      grid.appendChild(cell);
+    }
+    if(!state.ciclos.length){
+      hint.textContent = 'Regista a primeira colocação para o calendário mostrar o esquema previsto.';
+    } else {
+      hint.textContent = '';
+    }
+  }
+  document.getElementById('calPrev').addEventListener('click', function(){ calMonthCursor = new Date(calMonthCursor.getFullYear(), calMonthCursor.getMonth()-1, 1); renderCalendar(); });
+  document.getElementById('calNext').addEventListener('click', function(){ calMonthCursor = new Date(calMonthCursor.getFullYear(), calMonthCursor.getMonth()+1, 1); renderCalendar(); });
+
+  // ---------- History ----------
+  function renderHistory(){
+    var wrap = document.getElementById('historyWrap');
+    if(!state.ciclos.length){
+      wrap.innerHTML = '<div class="empty-state">Ainda sem ciclos registados.</div>';
+      return;
+    }
+    var sorted = state.ciclos.slice().sort(function(a,b){ return a.dataColocacao<b.dataColocacao?1:-1; });
+    var html = '<table class="history"><thead><tr><th>Colocação</th><th>Remoção</th><th>Duração</th><th>Notas</th></tr></thead><tbody>';
+    sorted.forEach(function(c){
+      var duracao = c.dataRemocaoReal ? daysBetween(c.dataColocacao, c.dataRemocaoReal)+'d' : 'em curso';
+      var remocaoTxt = c.dataRemocaoReal ? fmt(c.dataRemocaoReal) : fmt(c.dataRemocaoPrevista)+' (prevista)';
+      var tagsHtml = c.sintomas.map(function(s){ return '<span class="tag-chip">'+s+'</span>'; }).join('');
+      html += '<tr class="entry-row" data-id="'+c.id+'"><td>'+fmt(c.dataColocacao)+'</td><td>'+remocaoTxt+'</td><td>'+duracao+'</td><td>'+(tagsHtml||'<span style="color:var(--muted)">—</span>')+(c.notas?'<div style="margin-top:4px;color:var(--text-secondary)">'+escapeHtml(c.notas)+'</div>':'')+'</td></tr>';
+      if(editingId===c.id){
+        html += renderEditRow(c);
+      }
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+
+    wrap.querySelectorAll('.entry-row').forEach(function(row){
+      row.addEventListener('click', function(){
+        var id = row.getAttribute('data-id');
+        editingId = (editingId===id) ? null : id;
+        renderHistory();
+      });
+    });
+    wrap.querySelectorAll('.chip-toggle').forEach(function(btn){
+      btn.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        var id = btn.getAttribute('data-cid');
+        var sintoma = btn.getAttribute('data-sintoma');
+        var c = state.ciclos.find(function(x){return x.id===id;});
+        var idx = c.sintomas.indexOf(sintoma);
+        if(idx>-1) c.sintomas.splice(idx,1); else c.sintomas.push(sintoma);
+        renderHistory();
+      });
+    });
+    var saveBtn = wrap.querySelector('.save-notes-btn');
+    if(saveBtn){
+      saveBtn.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        var id = saveBtn.getAttribute('data-cid');
+        var c = state.ciclos.find(function(x){return x.id===id;});
+        var ta = wrap.querySelector('.notes-input');
+        c.notas = ta.value;
+        editingId = null;
+        renderAll();
+      });
+    }
+    var delBtn = wrap.querySelector('.delete-cycle-btn');
+    if(delBtn){
+      delBtn.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        var id = delBtn.getAttribute('data-cid');
+        state.ciclos = state.ciclos.filter(function(x){return x.id!==id;});
+        editingId = null;
+        renderAll();
+      });
+    }
+  }
+
+  function renderEditRow(c){
+    var chips = SINTOMAS.map(function(s){
+      var sel = c.sintomas.indexOf(s)>-1;
+      return '<button type="button" class="chip-toggle'+(sel?' selected':'')+'" data-cid="'+c.id+'" data-sintoma="'+s+'">'+s+'</button>';
+    }).join('');
+    return '<tr class="edit-row"><td colspan="4"><div class="edit-panel">'+
+      '<div><div style="font-size:.75rem;color:var(--text-secondary);margin-bottom:6px;">Sintomas / efeitos</div><div class="chip-picker">'+chips+'</div></div>'+
+      '<div><div style="font-size:.75rem;color:var(--text-secondary);margin-bottom:6px;">Notas</div><textarea class="notes-input">'+escapeHtml(c.notas||'')+'</textarea></div>'+
+      '<div class="edit-actions"><button class="secondary save-notes-btn" data-cid="'+c.id+'">Guardar</button><button class="ghost delete-cycle-btn" data-cid="'+c.id+'">Apagar este ciclo</button></div>'+
+      '</div></td></tr>';
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
+  }
+
+  // ---------- Chart ----------
+  function renderChart(){
+    var wrap = document.getElementById('chartWrap');
+    var closed = state.ciclos.filter(function(c){return c.dataRemocaoReal;}).sort(function(a,b){return a.dataColocacao<b.dataColocacao?-1:1;});
+    if(closed.length < 2){
+      wrap.innerHTML = '<div class="empty-state">O gráfico aparece depois de teres pelo menos dois ciclos completos (com remoção registada).</div>';
+      return;
+    }
+    var pts = closed.map(function(c){ return { x:c.dataColocacao, y: daysBetween(c.dataColocacao, c.dataRemocaoReal) }; });
+    var w = 560, h = 160, padL = 30, padR = 12, padT = 14, padB = 26;
+    var ys = pts.map(function(p){return p.y;});
+    var yMin = Math.min.apply(null, ys), yMax = Math.max.apply(null, ys);
+    if(yMin===yMax){ yMin -= 1; yMax += 1; }
+    yMin = Math.max(0, yMin-1); yMax = yMax+1;
+    function xPos(i){ return padL + (pts.length===1?0:i*(w-padL-padR)/(pts.length-1)); }
+    function yPos(v){ return padT + (h-padT-padB)*(1-(v-yMin)/(yMax-yMin)); }
+
+    var line = pts.map(function(p,i){ return (i===0?'M':'L')+xPos(i).toFixed(1)+','+yPos(p.y).toFixed(1); }).join(' ');
+    var dots = pts.map(function(p,i){
+      return '<circle class="chart-dot" cx="'+xPos(i).toFixed(1)+'" cy="'+yPos(p.y).toFixed(1)+'" r="4.5" fill="var(--series-1)" data-idx="'+i+'" style="cursor:pointer"></circle>';
+    }).join('');
+    var gridY = [];
+    var steps = 3;
+    for(var s=0;s<=steps;s++){
+      var val = yMin + (yMax-yMin)*s/steps;
+      var yy = yPos(val);
+      gridY.push('<line x1="'+padL+'" x2="'+(w-padR)+'" y1="'+yy.toFixed(1)+'" y2="'+yy.toFixed(1)+'" stroke="var(--gridline)" stroke-width="1"></line>');
+      gridY.push('<text x="4" y="'+(yy+3).toFixed(1)+'" font-size="9" fill="var(--muted)">'+Math.round(val)+'</text>');
+    }
+    var svg = '<svg viewBox="0 0 '+w+' '+h+'" style="width:100%;height:auto;" id="trendSvg">'+
+      gridY.join('') +
+      '<path d="'+line+'" fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>'+
+      dots +
+      '</svg>' +
+      '<div class="chart-tooltip" id="chartTooltip"></div>';
+    wrap.innerHTML = svg;
+
+    var tooltip = document.getElementById('chartTooltip');
+    wrap.querySelectorAll('.chart-dot').forEach(function(dot){
+      dot.addEventListener('mousemove', function(ev){
+        var idx = parseInt(dot.getAttribute('data-idx'),10);
+        var p = pts[idx];
+        tooltip.innerHTML = fmt(p.x)+' · <strong>'+p.y+' dias</strong>';
+        var rect = wrap.getBoundingClientRect();
+        tooltip.style.left = (ev.clientX-rect.left+10)+'px';
+        tooltip.style.top = (ev.clientY-rect.top-10)+'px';
+        tooltip.style.display = 'block';
+      });
+      dot.addEventListener('mouseleave', function(){ tooltip.style.display='none'; });
+    });
+  }
+
+  // ---------- Notifications ----------
+  document.getElementById('enableNotifBtn').addEventListener('click', function(){
+    var statusEl = document.getElementById('notifStatus');
+    if(!('Notification' in window)){
+      statusEl.textContent = 'O browser onde esta app está a correr não suporta notificações — usa o ficheiro .ics para lembretes fiáveis.';
+      return;
+    }
+    Notification.requestPermission().then(function(perm){
+      if(perm==='granted'){
+        statusEl.textContent = 'Notificações ativadas — vais receber um aviso enquanto esta página estiver aberta.';
+        startNotifWatcher();
+      } else {
+        statusEl.textContent = 'Permissão não concedida. Usa o ficheiro .ics para lembretes fiáveis no telemóvel.';
+      }
+    }).catch(function(){
+      statusEl.textContent = 'Não foi possível ativar notificações neste contexto — usa o ficheiro .ics.';
+    });
+  });
+  function startNotifWatcher(){
+    if(notifTimer) clearInterval(notifTimer);
+    checkNotifDue();
+    notifTimer = setInterval(checkNotifDue, 60*60*1000);
+  }
+  function checkNotifDue(){
+    if(!('Notification' in window) || Notification.permission!=='granted') return;
+    var open = currentOpenCycle();
+    var aviso = state.settings.avisoAntecedencia;
+    if(open){
+      var d = daysBetween(todayStr(), open.dataRemocaoPrevista);
+      if(d<=aviso){ new Notification('Anel hormonal', {body: d<=0 ? 'É hoje o dia de retirar o anel.' : ('Faltam '+d+' dia(s) para retirar o anel.')}); }
+    } else {
+      var closed = lastClosedCycle();
+      if(closed){
+        var next = addDays(closed.dataRemocaoReal, closed.diasSemAnelUsado);
+        var d2 = daysBetween(todayStr(), next);
+        if(d2<=aviso){ new Notification('Anel hormonal', {body: d2<=0 ? 'É hoje o dia de colocar o anel.' : ('Faltam '+d2+' dia(s) para colocar o anel.')}); }
+      }
+    }
+  }
+
+  // ---------- ICS export ----------
+  document.getElementById('downloadIcsBtn').addEventListener('click', function(){
+    var events = [];
+    var schedule = buildSchedule();
+    var seenIn = {}, seenOut = {};
+    var today = todayStr();
+    schedule.forEach(function(iv){
+      if(iv.end < today) return;
+      if(iv.type==='in' && !seenIn[iv.start]){ seenIn[iv.start]=true; events.push({date: iv.start, title:'Colocar o anel hormonal'}); events.push({date: addDays(iv.end,1), title:'Retirar o anel hormonal'}); }
+    });
+    // dedupe & sort, keep near-term ones
+    var map = {};
+    events.forEach(function(e){ map[e.date+'|'+e.title]=e; });
+    var uniq = Object.values(map).sort(function(a,b){return a.date<b.date?-1:1;}).slice(0,12);
+    var ics = buildIcs(uniq);
+    var blob = new Blob([ics], {type:'text/calendar'});
+    triggerDownload(blob, 'anel-hormonal-lembretes.ics');
+  });
+
+  function buildIcs(events){
+    var lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Anel Hormonal App//PT','CALSCALE:GREGORIAN'];
+    events.forEach(function(e, i){
+      var dt = e.date.replace(/-/g,'');
+      var alarmDays = state.settings.avisoAntecedencia || 0;
+      lines.push('BEGIN:VEVENT');
+      lines.push('UID:'+dt+'-'+i+'@anel-hormonal-app');
+      lines.push('DTSTAMP:'+icsStamp());
+      lines.push('DTSTART;VALUE=DATE:'+dt);
+      lines.push('DTEND;VALUE=DATE:'+dt);
+      lines.push('SUMMARY:'+e.title);
+      lines.push('DESCRIPTION:Lembrete gerado pela app de gestão do anel hormonal.');
+      lines.push('BEGIN:VALARM');
+      lines.push('ACTION:DISPLAY');
+      lines.push('DESCRIPTION:'+e.title);
+      lines.push('TRIGGER:-P'+alarmDays+'D');
+      lines.push('END:VALARM');
+      lines.push('END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    return lines.join('\r\n');
+  }
+  function icsStamp(){
+    var d = new Date();
+    return d.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  }
+
+  // ---------- Export / Import JSON ----------
+  document.getElementById('exportBtn').addEventListener('click', function(){
+    var data = JSON.stringify(state, null, 2);
+    lastExportedSnapshot = JSON.stringify(state);
+    var blob = new Blob([data], {type:'application/json'});
+    triggerDownload(blob, 'anel-hormonal-dados-'+todayStr()+'.json');
+  });
+  document.getElementById('importBtn').addEventListener('click', function(){
+    document.getElementById('importFile').click();
+  });
+  document.getElementById('importFile').addEventListener('change', function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      try{
+        var parsed = JSON.parse(ev.target.result);
+        if(parsed && parsed.settings && Array.isArray(parsed.ciclos)){
+          state = parsed;
+          lastExportedSnapshot = JSON.stringify(state);
+          editingId = null;
+          renderAll();
+        } else {
+          alert('Ficheiro inválido — não parece ser um export desta app.');
+        }
+      } catch(err){
+        alert('Não foi possível ler o ficheiro. Confirma que é um .json exportado por esta app.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  function triggerDownload(blob, filename){
+    // Native Android app: hand the file to the WebView bridge so it lands in
+    // the device's real Downloads folder (blob/object URLs don't reliably
+    // trigger a save inside a plain WebView).
+    if(window.AndroidExport && typeof window.AndroidExport.saveFile === 'function'){
+      var reader = new FileReader();
+      reader.onload = function(){
+        var base64 = String(reader.result).split(',')[1] || '';
+        window.AndroidExport.saveFile(filename, base64, blob.type || 'application/octet-stream');
+      };
+      reader.readAsDataURL(blob);
+      return;
+    }
+    // Regular browser / PWA: normal download link.
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+
+  // ---------- Theme toggle ----------
+  var themeBtn = document.getElementById('themeToggle');
+  function applyTheme(t){
+    if(t){ document.documentElement.setAttribute('data-theme', t); }
+    else { document.documentElement.removeAttribute('data-theme'); }
+    themeBtn.textContent = currentIsDark() ? '☀️ Claro' : '🌙 Escuro';
+  }
+  function currentIsDark(){
+    var attr = document.documentElement.getAttribute('data-theme');
+    if(attr) return attr==='dark';
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  themeBtn.addEventListener('click', function(){
+    applyTheme(currentIsDark() ? 'light' : 'dark');
+  });
+  applyTheme(null);
+
+  // ---------- Banner ----------
+  document.getElementById('bannerClose').addEventListener('click', function(){
+    document.getElementById('banner').style.display='none';
+  });
+
+  // ---------- Master render ----------
+  function renderAll(){
+    saveToDevice();
+    fillSettingsInputs();
+    renderHero();
+    renderActions();
+    renderCalendar();
+    renderHistory();
+    renderChart();
+  }
+  renderAll();
+
+  // ---------- Service worker (offline support) ----------
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('service-worker.js').catch(function(){ /* offline caching optional */ });
+    });
+  }
+})();
+</script>
+</body>
+</html>
