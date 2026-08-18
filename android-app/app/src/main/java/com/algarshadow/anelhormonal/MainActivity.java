@@ -31,6 +31,7 @@ public class MainActivity extends AppCompatActivity {
 
     private WebView webView;
     private static final int REQ_WRITE_STORAGE = 501;
+    private static final int REQ_POST_NOTIFICATIONS = 502;
     private ValueCallback<Uri[]> filePathCallback;
 
     private final ActivityResultLauncher<Intent> filePickerLauncher = registerForActivityResult(
@@ -78,14 +79,25 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         webView.addJavascriptInterface(new NativeBridge(), "AndroidExport");
+        webView.addJavascriptInterface(new NotifyBridge(), "AndroidNotify");
 
         webView.loadUrl("file:///android_asset/www/index.html");
+
+        ReminderReceiver.ensureChannel(this);
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
                     != PackageManager.PERMISSION_GRANTED) {
                 ActivityCompat.requestPermissions(this,
                         new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQ_WRITE_STORAGE);
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this,
+                        new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, REQ_POST_NOTIFICATIONS);
             }
         }
     }
@@ -116,6 +128,18 @@ public class MainActivity extends AppCompatActivity {
                 runOnUiThread(() -> Toast.makeText(MainActivity.this,
                         "Erro ao guardar: " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
+        }
+    }
+
+    /**
+     * Exposed to the web app as window.AndroidNotify.scheduleReminders(jsonArray).
+     * jsonArray items: {id, triggerAt (epoch millis), title, body}. Replaces any
+     * previously scheduled reminders with this new set (called after every data change).
+     */
+    private class NotifyBridge {
+        @JavascriptInterface
+        public void scheduleReminders(String json) {
+            AlarmScheduler.scheduleFromJson(getApplicationContext(), json);
         }
     }
 
