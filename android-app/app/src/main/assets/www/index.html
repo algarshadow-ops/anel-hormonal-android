@@ -231,6 +231,7 @@
   .reminder-status { font-size: 0.8rem; color: var(--text-secondary); }
   .field-inline { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--text-secondary); }
   .field-inline input[type=number] { width: 52px; border: 1px solid var(--border); border-radius: 6px; padding: 5px; background: var(--surface-raised); color: var(--text-primary); }
+  .field-inline input[type=time] { border: 1px solid var(--border); border-radius: 6px; padding: 5px; background: var(--surface-raised); color: var(--text-primary); }
 
   .data-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   input[type=file] { display: none; }
@@ -331,15 +332,21 @@
     <h2><span class="icon">🔔</span> Lembretes</h2>
     <div class="reminder-actions">
       <div>
-        <button class="secondary" id="enableNotifBtn">Ativar notificações no browser</button>
-        <p class="reminder-status" id="notifStatus">Funcionam melhor com a app aberta em segundo plano recentemente. Para um aviso garantido, mesmo com a app fechada, usa o ficheiro .ics abaixo.</p>
+        <p class="reminder-status" id="notifStatus">Notificações nativas da app agendadas automaticamente — não precisas de fazer nada. Funcionam mesmo com a app fechada.</p>
       </div>
       <div class="field-inline">
         Avisar com <input type="number" id="avisoAntecedencia" min="0" max="7"> dia(s) de antecedência
       </div>
+      <div class="field-inline">
+        às <input type="time" id="horaAviso">
+      </div>
+      <div>
+        <button class="secondary" id="enableNotifBtn">Ativar notificações no browser</button>
+        <p class="reminder-status">Alternativa apenas para quando a app está aberta num browser normal (não é necessário na app instalada no telemóvel).</p>
+      </div>
       <div>
         <button class="secondary" id="downloadIcsBtn">Transferir lembretes para o calendário (.ics)</button>
-        <p class="reminder-status">Ficheiro compatível com Google Calendar, Apple Calendar e Outlook — a forma mais fiável de receber avisos reais no telemóvel, mesmo com a app fechada.</p>
+        <p class="reminder-status">Alternativa/apoio: importa para o Google Calendar, Apple Calendar ou Outlook.</p>
       </div>
     </div>
   </div>
@@ -367,7 +374,7 @@
   // ---------- State ----------
   var STORAGE_KEY = 'anel-hormonal-dados-v1';
   var state = loadFromDevice() || {
-    settings: { diasComAnel: 21, diasSemAnel: 7, avisoAntecedencia: 1 },
+    settings: { diasComAnel: 21, diasSemAnel: 7, avisoAntecedencia: 1, horaAviso: '09:00' },
     ciclos: [] // {id, dataColocacao, diasComAnelUsado, diasSemAnelUsado, dataRemocaoPrevista, dataRemocaoReal, sintomas:[], notas:''}
   };
   var editingId = null;
@@ -380,9 +387,14 @@
       var raw = window.localStorage && localStorage.getItem(STORAGE_KEY);
       if(!raw) return null;
       var parsed = JSON.parse(raw);
-      if(parsed && parsed.settings && Array.isArray(parsed.ciclos)) return parsed;
+      if(parsed && parsed.settings && Array.isArray(parsed.ciclos)) return withDefaults(parsed);
     } catch(err){ /* ignore, start fresh */ }
     return null;
+  }
+  function withDefaults(parsed){
+    if(parsed.settings.avisoAntecedencia===undefined) parsed.settings.avisoAntecedencia = 1;
+    if(!parsed.settings.horaAviso) parsed.settings.horaAviso = '09:00';
+    return parsed;
   }
   function saveToDevice(){
     try{
@@ -563,6 +575,7 @@
     document.getElementById('diasComAnel').value = state.settings.diasComAnel;
     document.getElementById('diasSemAnel').value = state.settings.diasSemAnel;
     document.getElementById('avisoAntecedencia').value = state.settings.avisoAntecedencia;
+    document.getElementById('horaAviso').value = state.settings.horaAviso;
   }
   document.getElementById('saveSettings').addEventListener('click', function(){
     var a = parseInt(document.getElementById('diasComAnel').value,10);
@@ -574,7 +587,11 @@
   document.getElementById('avisoAntecedencia').addEventListener('change', function(e){
     var v = parseInt(e.target.value,10);
     state.settings.avisoAntecedencia = isNaN(v)?1:v;
-    renderHero();
+    renderAll();
+  });
+  document.getElementById('horaAviso').addEventListener('change', function(e){
+    state.settings.horaAviso = e.target.value || '09:00';
+    renderAll();
   });
 
   // ---------- Calendar ----------
@@ -782,6 +799,52 @@
     }
   }
 
+  // ---------- Native reminders (Android AlarmManager, works with app closed) ----------
+  var lastScheduledSignature = null;
+  function scheduleNativeReminders(){
+    if(!(window.AndroidNotify && typeof window.AndroidNotify.scheduleReminders === 'function')) return;
+    var schedule = buildSchedule();
+    var today = todayStr();
+    var seenIn = {};
+    var events = [];
+    schedule.forEach(function(iv){
+      if(iv.end < today) return;
+      if(iv.type==='in' && !seenIn[iv.start]){
+        seenIn[iv.start]=true;
+        events.push({date: iv.start, body:'Colocar o anel hormonal.'});
+        events.push({date: addDays(iv.end,1), body:'Retirar o anel hormonal.'});
+      }
+    });
+    var map = {};
+    events.forEach(function(e){ map[e.date+'|'+e.body]=e; });
+    var uniq = Object.values(map).sort(function(a,b){return a.date<b.date?-1:1;}).slice(0,12);
+
+    var aviso = state.settings.avisoAntecedencia || 0;
+    var hora = state.settings.horaAviso || '09:00';
+    var parts = hora.split(':');
+    var hh = parseInt(parts[0],10), mm = parseInt(parts[1],10);
+    if(isNaN(hh)) hh = 9;
+    if(isNaN(mm)) mm = 0;
+
+    var items = [];
+    uniq.forEach(function(e){
+      var triggerDateStr = addDays(e.date, -aviso);
+      var d = strToDate(triggerDateStr);
+      d.setHours(hh, mm, 0, 0);
+      var triggerAt = d.getTime();
+      if(triggerAt <= Date.now()) return;
+      var prefixo = aviso>0 ? ('Falta'+(aviso===1?' ':'m ')+aviso+' dia'+(aviso===1?'':'s')+' — ') : '';
+      items.push({ triggerAt: triggerAt, title:'Anel hormonal', body: prefixo + e.body });
+    });
+    items.sort(function(a,b){ return a.triggerAt - b.triggerAt; });
+    items.forEach(function(it, idx){ it.id = idx; });
+
+    var signature = JSON.stringify(items);
+    if(signature === lastScheduledSignature) return;
+    lastScheduledSignature = signature;
+    window.AndroidNotify.scheduleReminders(JSON.stringify(items));
+  }
+
   // ---------- ICS export ----------
   document.getElementById('downloadIcsBtn').addEventListener('click', function(){
     var events = [];
@@ -846,7 +909,7 @@
       try{
         var parsed = JSON.parse(ev.target.result);
         if(parsed && parsed.settings && Array.isArray(parsed.ciclos)){
-          state = parsed;
+          state = withDefaults(parsed);
           lastExportedSnapshot = JSON.stringify(state);
           editingId = null;
           renderAll();
@@ -913,6 +976,7 @@
     renderCalendar();
     renderHistory();
     renderChart();
+    scheduleNativeReminders();
   }
   renderAll();
 
